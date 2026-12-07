@@ -8,16 +8,15 @@ gives the length of the row. Rows without bitmaps (the common case)
 are unpacked in cache-sized chunks by `_unpack_plain_rows`, and fields
 with bitmaps are unpacked all at once.
 
-A row is not checked to ensure that its packed values fit in its
-stated length. A value that overruns the end of a row is read from
-the following words of the stream, which for the last row are
-zeros.
+A value that extends beyond the end of its row is malformed data. It
+is set to the missing data value and a `RuntimeWarning` is issued.
 
 """
 
 from __future__ import annotations
 
 import sys
+import warnings
 
 import numpy as np
 
@@ -307,7 +306,16 @@ def unpack_wgdos(data, nout, mdi, word_size, byte_order=None):
 
     pairs = _word_pairs(words)
 
-    if not (btzer.any() or btmin.any() or btmis.any()):
+    # The end of each row, in bits
+    rowend = (first + (words[starts + 1] & 0xFFFF).astype(np.int64)) * 32
+
+    plain = not (btzer.any() or btmin.any() or btmis.any())
+    if plain and (first * 32 + ix * ibit > rowend).any():
+        # Some rows do not contain all of their values, so use the
+        # general path, which flags those values as missing
+        plain = False
+
+    if plain:
         # The common case of no bitmaps
         out = _unpack_plain_rows(pairs, ibit, first, base, ix, prec, dtype)
         return out.reshape(nout)
@@ -364,6 +372,22 @@ def unpack_wgdos(data, nout, mdi, word_size, byte_order=None):
             rshift, counts
         )
         out[packed] = n.astype(dtype) * prec + np.repeat(base, counts)
+
+        # Values that extend beyond the end of their row are malformed
+        # data, so set them to the missing data value
+        bad = pos + np.repeat(ibit, counts) > np.repeat(rowend, counts)
+        if bad.any():
+            overrun = np.zeros((iy, ix), dtype=bool)
+            overrun[packed] = bad
+            out[overrun] = mdi
+            warnings.warn(
+                f"WGDOS data has {int(bad.sum())} value(s) in "
+                f"{np.unique(np.nonzero(overrun)[0]).size} row(s) that "
+                "extend beyond the end of the row. These have been set "
+                "to the missing data value.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
     # Zeros take precedence over missing data, as in the original C
     # code

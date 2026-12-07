@@ -199,3 +199,30 @@ def test_unpack_wgdos_byte_order_hint():
     data = pack_wgdos(rows, isc, "swap4")
     result = unpack_wgdos(data, expected.size, -1073741824.0, 4, "big")
     np.testing.assert_array_equal(result, expected)
+
+
+def test_unpack_wgdos_row_overrun():
+    # Truncate the declared length of a row so that its last value
+    # does not fit: that value is set to the missing data value
+    mdi = -1073741824.0
+    rng = np.random.default_rng(1)
+    rows, isc, expected = make_case(rng, 64, 4, np.float32, mdi=mdi)
+    data = bytearray(pack_wgdos(rows, isc))
+    assert unpack_wgdos(bytes(data), expected.size, mdi, 4).size
+
+    # Row 0 header is at word 3; its second word holds ibit and nop
+    nop_off = 4 * 4 + 2
+    nop = int.from_bytes(data[nop_off : nop_off + 2], "big")
+    data[nop_off : nop_off + 2] = (nop - 1).to_bytes(2, "big")
+    # Remove the row's last word and keep the total length consistent
+    last = 4 * (3 + 2 + nop - 1)
+    del data[last : last + 4]
+
+    with pytest.warns(RuntimeWarning, match="beyond the end of the row"):
+        result = unpack_wgdos(bytes(data), expected.size, mdi, 4)
+
+    assert result.size == expected.size
+    assert (result.reshape(4, 64)[0] == mdi).any()
+    np.testing.assert_array_equal(
+        result.reshape(4, 64)[1:], expected.reshape(4, 64)[1:]
+    )
