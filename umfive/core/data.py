@@ -250,7 +250,7 @@ def decode_record_array_from_raw(raw, rec, mask=None):
     # Still here? Then the data is packed.
     if pack == 1:
         mdi = float(rec.real_hdr[INDEX_BMDI])
-        return unpack_wgdos(raw, nwords, mdi, word_size)
+        return unpack_wgdos(raw, nwords, mdi, word_size, byte_order)
 
     if pack == 2:
         return _unpack_cray32(raw, nwords, byte_order, word_size)
