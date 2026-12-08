@@ -1492,19 +1492,18 @@ class DataVariableMetadata:
             self.grid_mapping()
 
         # --------------------------------------------------------
-        # Create a RADIATION WAVELENGTH dimension coordinate
+        # Create a RADIATION WAVELENGTH auxiliary coordinate
         # --------------------------------------------------------
-        if has_z_axis:
-            try:
-                rwl, rwl_units = self._cf_info["below"]
-            except (KeyError, TypeError):
-                pass
-            else:
-                self.radiation_wavelength_coordinate(rwl, rwl_units)
+        try:
+            rwl, rwl_units = self._cf_info["below"]
+        except (KeyError, TypeError):
+            pass
+        else:
+            self.radiation_wavelength_coordinate(rwl, rwl_units)
 
-                # Set LBUSER5 to zero so that later it is not confused
-                # for a pseudolevel
-                LBUSER5 = 0
+            # Set LBUSER5 to zero so that later it is not confused
+            # for a pseudolevel
+            LBUSER5 = 0
 
         # ------------------------------------------------------------
         # Create a PSEUDOLEVEL dimension coordinate. This must be done
