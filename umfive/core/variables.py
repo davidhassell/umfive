@@ -206,7 +206,9 @@ def _dtype_name(rec):
 
 
 def _z_key(rec):
-    """Return a key for Z information.
+    """Return a key for vertical (Z) information.
+
+    Pseudolevels are not part of this key, see `_p_key`.
 
     :Parameters:
 
@@ -218,13 +220,30 @@ def _z_key(rec):
         `tuple`
 
     """
-    ih = rec.int_hdr
-    pseudo = int(ih[INDEX_LBUSER5])
-    if pseudo in (0, INT_MISSING_DATA):
-        pseudo = None
+    return _within_var_key(rec)[13:]
 
-    within = _within_var_key(rec)
-    return (pseudo, within[13], within[14], within[15])
+
+def _p_key(rec):
+    """Return a key for pseudolevel (P) information.
+
+    :Parameters:
+
+        rec: `RecordInfo`
+            The record.
+
+    :Returns:
+
+        `int`
+            The pseudolevel (LBUSER5), or 0 if the record has no
+            pseudolevel.
+
+    """
+    pseudo = int(rec.int_hdr[INDEX_LBUSER5])
+    if pseudo <= 0:
+        # Zero, or a missing data value
+        return 0
+
+    return pseudo
 
 
 def _t_key(rec):
@@ -244,9 +263,9 @@ def _t_key(rec):
 
 
 def _split_on_duplicate_tz_pairs_and_extra_data(recs):
-    """Split a grouped variable on duplicate (t,z) coordinate pairs.
+    """Split a grouped variable on duplicate (t,z,p) coordinates.
 
-    Split a grouped variable when (t,z) coordinate pairs are duplicated.
+    Split a grouped variable when (t,z,p) coordinates are duplicated.
 
     This mirrors the key behaviour of the legacy disambiguation index in
     process_vars.c for non-regular z/t record layouts.
@@ -269,7 +288,7 @@ def _split_on_duplicate_tz_pairs_and_extra_data(recs):
     buckets = defaultdict(list)
 
     for rec in recs:
-        pair = (_t_key(rec), _z_key(rec))
+        pair = (_t_key(rec), _z_key(rec), _p_key(rec))
         bucket = seen[pair]
         seen[pair] += 1
         buckets[bucket].append(rec)
@@ -376,6 +395,9 @@ def _equal_extra_data(rec0, rec1):
 def can_have_multiple_levels(rec):
     """Evaluates whether a data variable allows Z > 1.
 
+    Pseudolevels (LBUSER5 > 0) are not considered, because they have
+    their own axis.
+
     :Parameters:
 
         rec: `RecordInfo`
@@ -389,13 +411,6 @@ def can_have_multiple_levels(rec):
     """
     lblev = rec.int_hdr[INDEX_LBLEV]
     lbvc = rec.int_hdr[INDEX_LBVC]
-    lbuser5 = rec.int_hdr[INDEX_LBUSER5]
-
-    # Pseudo-level check this FIRST (e.g. surface tiles, radiation
-    # bands, plant functional types) UMDP F3: LBUSER5 > 0 indicates
-    # pseudo-level index (1, 2, 3...)
-    if lbuser5 > 0:
-        return True
 
     # Multi-level field packed into a single header (e.g. LBCs)
     if lblev == 7777:
@@ -404,8 +419,7 @@ def can_have_multiple_levels(rec):
     # Surface and special single-level coordinates (126 <= LBVC <= 139
     # or LBVC == 0) 0: No vertical coord, 128: MSL, 129: Surface, 130:
     # Tropopause, 131: Max wind, 133: TOA without pseudo-levels
-    # (LBUSER5 <= 0), ALL surface/special levels are strictly 2-d (Z =
-    # 1).
+    # ALL surface/special levels are strictly 2-d (Z = 1).
     if (126 <= lbvc <= 139) or (lbvc == 0):
         return False
 
@@ -493,24 +507,53 @@ def build_data_variable_index(records, reader, parallelism):
             # 139  Wet bulb freezing level height (asl) m
             LBVC = first.int_hdr[INDEX_LBVC]
 
-            z_keys_set = {_z_key(r) for r in recs_split}
-
             # Reverse air_pressure axis
             reverse = LBVC == 8
 
-            z_levels = sorted(z_keys_set, reverse=bool(reverse))
+            has_p_axis = any(_p_key(r) for r in recs_split)
+            has_z_axis = can_have_multiple_levels(first)
+            if has_p_axis and first.int_hdr[INDEX_LBLEV] == 9999:
+                # Pseudolevels on a single, unspecified level (e.g. a
+                # height of 1.5m) don't need a Z axis
+                has_z_axis = False
 
             t_steps = sorted({_t_key(r) for r in recs_split})
-            z_index = {k: i for i, k in enumerate(z_levels)}
             t_index = {k: i for i, k in enumerate(t_steps)}
+
+            if has_z_axis:
+                z_levels = sorted(
+                    {_z_key(r) for r in recs_split}, reverse=bool(reverse)
+                )
+                z_index = {k: i for i, k in enumerate(z_levels)}
+            else:
+                z_levels = []
+                z_index = {}
+
+            if has_p_axis:
+                p_levels = sorted({_p_key(r) for r in recs_split})
+                p_index = {k: i for i, k in enumerate(p_levels)}
+            else:
+                p_levels = []
+                p_index = {}
 
             ny = int(first.int_hdr[INDEX_LBROW])
             nx = int(first.int_hdr[INDEX_LBNPT])
-            nz = len(z_levels)
             nt = len(t_steps)
 
-            is_single_level_surface = not can_have_multiple_levels(first)
-            has_z_axis = not is_single_level_surface
+            # The shape and chunk shape of the leading (i.e. non-Y,
+            # non-X) dimensions, in T, Z, P order
+            lead_shape = [nt]
+            axis_order = "t"
+            if has_z_axis:
+                lead_shape.append(len(z_levels))
+                axis_order += "z"
+
+            if has_p_axis:
+                lead_shape.append(len(p_levels))
+                axis_order += "p"
+
+            lead_shape = tuple(lead_shape)
+            axis_order += "yx"
 
             dtype = np.dtype(_dtype_name(first))
 
@@ -529,28 +572,17 @@ def build_data_variable_index(records, reader, parallelism):
 
             chunk_records = []
             for rec in recs_split:
-                ti = t_index[_t_key(rec)]
-                zi = z_index[_z_key(rec)]
-
+                coords = [t_index[_t_key(rec)]]
                 if has_z_axis:
-                    chunk_coords = (ti, zi, 0, 0)
-                else:
-                    chunk_coords = (ti, 0, 0)
+                    coords.append(z_index[_z_key(rec)])
 
-                rec.chunk_coords = chunk_coords
+                if has_p_axis:
+                    coords.append(p_index[_p_key(rec)])
+
+                rec.chunk_coords = (*coords, 0, 0)
                 chunk_records.append(rec)
 
-            def _make_loader(
-                group_recs,
-                _nt,
-                _nz,
-                _ny,
-                _nx,
-                _dtype,
-                _t_index,
-                _z_index,
-                _has_z_axis,
-            ):
+            def _make_loader(group_recs, _lead_shape, _ny, _nx, _dtype):
                 def _load(thread_count=0, cat_range_allowed=True, mask=None):
                     LBPACK = group_recs[0].int_hdr[INDEX_LBPACK]
                     if mask is not None:
@@ -579,7 +611,7 @@ def build_data_variable_index(records, reader, parallelism):
                                 f"dataset. Lookup header:\n{group_recs[0]}"
                             )
 
-                    out_shape = (_nt, _nz, _ny, _nx)
+                    out_shape = (*_lead_shape, _ny, _nx)
 
                     out = np.empty(out_shape, dtype=_dtype)
                     out.fill(np.nan if _dtype.kind == "f" else 0)
@@ -607,31 +639,23 @@ def build_data_variable_index(records, reader, parallelism):
 
                             def _decode_one(item):
                                 rec, raw = item
-                                ti = _t_index[_t_key(rec)]
-                                zi = _z_index[_z_key(rec)]
                                 values = decode_record_array_from_raw(
                                     raw, rec, mask=mask
                                 )
-                                return ti, zi, values
+                                return rec.chunk_coords[:-2], values
 
                             if thread_count > 1:
                                 with ThreadPoolExecutor(
                                     max_workers=thread_count
                                 ) as executor:
                                     decoded = executor.map(_decode_one, items)
-                                    for ti, zi, values in decoded:
-                                        out[ti, zi, :, :] = values.reshape(
+                                    for index, values in decoded:
+                                        out[index] = values.reshape(
                                             (_ny, _nx)
                                         )
                             else:
-                                for ti, zi, values in map(_decode_one, items):
-                                    out[ti, zi, :, :] = values.reshape(
-                                        (_ny, _nx)
-                                    )
-
-                            if not _has_z_axis:
-                                # Remove a non-existent Z axis
-                                out = np.squeeze(out, axis=1)
+                                for index, values in map(_decode_one, items):
+                                    out[index] = values.reshape((_ny, _nx))
 
                             return out
 
@@ -642,48 +666,32 @@ def build_data_variable_index(records, reader, parallelism):
                     ):
 
                         def _read_one(rec):
-                            ti = _t_index[_t_key(rec)]
-                            zi = _z_index[_z_key(rec)]
                             values = read_record_array(reader, rec, mask=mask)
-                            return ti, zi, values
+                            return rec.chunk_coords[:-2], values
 
                         with ThreadPoolExecutor(
                             max_workers=thread_count
                         ) as executor:
-                            for ti, zi, values in executor.map(
+                            for index, values in executor.map(
                                 _read_one, group_recs
                             ):
-                                out[ti, zi, :, :] = values.reshape((_ny, _nx))
-
-                        if not _has_z_axis:
-                            # Remove a non-existent Z axis
-                            out = np.squeeze(out, axis=1)
+                                out[index] = values.reshape((_ny, _nx))
 
                         return out
 
                     # Strategy C: serial fallback.
                     for rec in group_recs:
-                        ti = _t_index[_t_key(rec)]
-                        zi = _z_index[_z_key(rec)]
                         values = read_record_array(reader, rec, mask=mask)
-                        out[ti, zi, :, :] = values.reshape((_ny, _nx))
-
-                    if not _has_z_axis:
-                        # Remove a non-existent Z axis
-                        out = np.squeeze(out, axis=1)
+                        out[rec.chunk_coords[:-2]] = values.reshape(
+                            (_ny, _nx)
+                        )
 
                     return out
 
                 return _load
 
-            if has_z_axis:
-                axis_order = "tzyx"
-                shape = (nt, nz, ny, nx)
-                chunk_shape = (1, 1, ny, nx)
-            else:
-                axis_order = "tyx"
-                shape = (nt, ny, nx)
-                chunk_shape = (1, ny, nx)
+            shape = (*lead_shape, ny, nx)
+            chunk_shape = (*(1,) * len(lead_shape), ny, nx)
 
             variable_index.append(
                 {
@@ -695,15 +703,7 @@ def build_data_variable_index(records, reader, parallelism):
                     "chunk_records": chunk_records,
                     "axis_order": axis_order,
                     "data_loader": _make_loader(
-                        recs_split,
-                        nt,
-                        nz,
-                        ny,
-                        nx,
-                        dtype,
-                        t_index,
-                        z_index,
-                        has_z_axis,
+                        recs_split, lead_shape, ny, nx, dtype
                     ),
                     "data_loader_options": parallelism.copy(),
                 }

@@ -158,17 +158,6 @@ class File(Mapping):
             formula term values, but without an atmosphere hybrid
             height dimension coordinate construct.
 
-            .. note:: A current limitation is that if pseudolevels and
-                      atmosphere hybrid height coordinates are defined
-                      by same the lookup headers then the height
-                      **can't be determined automatically**. In this
-                      case the height may be found after reading as
-                      the maximum value of the bounds of the domain
-                      ancillary construct containing the 'a' formula
-                      term. The file can then be re-read with this
-                      height as the *height_at_top_of_model*
-                      parameter.
-
         local_os_cache: `bool`, optional
              If True (the default) then use the local operating system
              cache for local POSIX dataset access when *filename* is a
@@ -1280,28 +1269,24 @@ class DataVariableMetadata:
         shape = meta["shape"]
         axis_order = meta["axis_order"]
         has_z_axis = "z" in axis_order
+        has_p_axis = "p" in axis_order
 
-        if has_z_axis:
-            nz = shape[1]
-            t_recs = chunk_records[::nz]
-            z_recs = chunk_records[:nz]
-
-            # The 'Z' headers might be in the wrong order (i.e. not in
-            # the order that we want the coordinate arrays to be), so
-            # let's get them in correct order.
-            z_recs = sorted(z_recs, key=lambda x: x.chunk_coords)
-        else:
-            z_recs = []
-            t_recs = chunk_records
+        # The headers along each of the T, Z and P axes. These are
+        # the headers with an index of 0 on all of the other axes,
+        # sorted into the order that we want the coordinate arrays
+        # to be.
+        lead_axes = axis_order[:-2]
+        t_recs = self._axis_records(chunk_records, lead_axes, "t")
+        z_recs = self._axis_records(chunk_records, lead_axes, "z")
+        p_recs = self._axis_records(chunk_records, lead_axes, "p")
 
         self._z_recs = z_recs
         self._t_recs = t_recs
+        self._p_recs = p_recs
 
         self._axis = {}
 
         LBUSER5 = rec0.int_hdr[INDEX_LBUSER5]
-
-        self._z_axis = "z"
 
         cf_properties["runid"] = self.runid()
         cf_properties["lbproc"] = str(LBPROC)
@@ -1510,8 +1495,8 @@ class DataVariableMetadata:
         # *after* the possible creation of a radiation wavelength
         # dimension coordinate.
         # ------------------------------------------------------------
-        if has_z_axis and LBUSER5 > 0:
-            self.pseudolevel_coordinate(LBUSER5)
+        if has_p_axis and LBUSER5 > 0:
+            self.pseudolevel_coordinate()
 
         # Set the cell_methods attribute
         self.cell_methods()
@@ -1694,19 +1679,6 @@ class DataVariableMetadata:
                 toa_height = z_recs[-1].real_hdr[INDEX_BRSVD1]
                 if toa_height <= 0:
                     toa_height = None
-
-            if toa_height is None:
-                pseudolevels = any(
-                    [rec.int_hdr[INDEX_LBUSER5] for rec in z_recs]
-                )
-                if pseudolevels:
-                    # Pseudolevels and atmosphere hybrid height
-                    # coordinates are both present => can't reliably
-                    # infer height. This is due to a current
-                    # limitation in the C library that means it can
-                    # only create Z-T aggregations, rather than the
-                    # required Z-T-P aggregations.
-                    toa_height = -1
 
             array_a = np.array(array_a)
             bounds0_a = np.array(bounds0_a)
@@ -2122,7 +2094,7 @@ class DataVariableMetadata:
         # ------------------------------------------------------------
         # Vertical cell methods
         # ------------------------------------------------------------
-        if LBPROC == 2048:
+        if LBPROC == 2048 and "z" in self._axis:
             cell_methods.append(f"{self._axis['z']}: mean")
 
         # ------------------------------------------------------------
@@ -2357,7 +2329,44 @@ class DataVariableMetadata:
 
             self.attrs["add_offset"] = add_offset
 
-    def pseudolevel_coordinate(self, LBUSER5):
+    @staticmethod
+    def _axis_records(chunk_records, lead_axes, axis):
+        """Return the records that lie along one axis.
+
+        :Parameters:
+
+            chunk_records: sequence of `RecordInfo`
+                The records of a data variable.
+
+            lead_axes: `str`
+                The data variable's axes (e.g. ``"tzp"``), excluding
+                the Y and X axes.
+
+            axis: `str`
+                The axis (``"t"``, ``"z"`` or ``"p"``) whose records
+                are required.
+
+        :Returns:
+
+            `list` of `RecordInfo`
+                The records along the axis, in axis order. Empty if
+                the axis does not exist.
+
+        """
+        if axis not in lead_axes:
+            return []
+
+        i = lead_axes.index(axis)
+        recs = [
+            rec
+            for rec in chunk_records
+            if not any(
+                c for j, c in enumerate(rec.chunk_coords[:-2]) if j != i
+            )
+        ]
+        return sorted(recs, key=lambda rec: rec.chunk_coords[i])
+
+    def pseudolevel_coordinate(self):
         """Create and return the pseudolevel coordinate.
 
         :Returns:
@@ -2366,12 +2375,7 @@ class DataVariableMetadata:
                 The name of the dimension coordinate variable.
 
         """
-        if len(self._z_recs) == 1:
-            array = (LBUSER5,)
-        else:
-            # 'Z' aggregation has been done along the pseudolevel axis
-            array = tuple(rec.int_hdr[INDEX_LBUSER5] for rec in self._z_recs)
-            self._z_axis = "p"
+        array = tuple(rec.int_hdr[INDEX_LBUSER5] for rec in self._p_recs)
 
         key = ("pseudolevel_coordinate", array)
         dim_ncvar = self._cache.get(key)
@@ -2391,7 +2395,7 @@ class DataVariableMetadata:
 
             self._cache[key] = dim_ncvar
 
-        self._axis["z"] = dim_ncvar
+        self._axis["p"] = dim_ncvar
 
         self.add_to_coordinates(dim_ncvar)
         return dim_ncvar
