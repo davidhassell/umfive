@@ -114,3 +114,97 @@ def test_irregular_grid_is_skipped_with_warning(tmp_path, caplog):
     assert "Skipping" in caplog.text
     assert "LBUSER4=2530" in caplog.text
     assert "5 lookup headers" in caplog.text
+
+
+SRC = "tests/data/pseudolevels.pp"
+YX = np.arange(121, dtype="float32").reshape(11, 11)
+
+
+def _s02i530(f):
+    return next(f[k] for k in f.data_variables if "s02i530" in k)
+
+
+def test_pseudolevels_partial_reads_and_chunks():
+    """Partial reads and chunk iteration work for 5-d data."""
+    v = _s02i530(umfive.File(SRC))
+    full = v[...]
+
+    assert (v[0, 1, 2, 3:7, 2:5] == full[0, 1, 2, 3:7, 2:5]).all()
+    assert (v[0, 1, 1:, 4] == full[0, 1, 1:, 4]).all()
+    assert (v[:, :, 0] == full[:, :, 0]).all()
+    assert v[0, 1, 2, 3, 4] == 1000 * (100 * 1 + 3) + YX[3, 4]
+
+    # One chunk per (Z, P), in C order
+    chunks = [tuple((s.start, s.stop) for s in c) for c in v.iter_chunks()]
+    assert chunks == [
+        ((0, 1), (z, z + 1), (p, p + 1), (0, 11), (0, 11))
+        for z in range(2)
+        for p in range(3)
+    ]
+
+
+def test_pseudolevels_multiple_times(tmp_path):
+    """T, Z and P are not confused when there is more than one time.
+
+    A second copy of the records is appended, with the year increased
+    by one and 1000000 added to the data.
+
+    """
+    from umfive.constants import INDEX_LBYR, INDEX_LBYRD
+
+    buf = bytearray(open(SRC, "rb").read())
+    f = umfive.File(SRC)
+    first = [rec for v in f.data_variables.values() for rec in v.chunk_records]
+    copy = bytearray(buf)
+    for rec in first:
+        for i in (INDEX_LBYR, INDEX_LBYRD):
+            offset = rec.header_offset + 4 * i
+            year = int(np.frombuffer(copy[offset : offset + 4], "<i4")[0])
+            copy[offset : offset + 4] = np.int32(year + 1).tobytes()
+
+        start = rec.data_offset
+        values = np.frombuffer(copy, "<f4", rec.disk_length // 4, start)
+        values += np.float32(1000000)
+
+    path = tmp_path / "two_times.pp"
+    path.write_bytes(bytes(buf) + bytes(copy))
+
+    g = umfive.File(str(path))
+    v = _s02i530(g)
+    assert v.shape == (2, 2, 3, 11, 11)
+    assert v.chunks == (1, 1, 1, 11, 11)
+    data = v[...]
+    for ti in range(2):
+        for zi, lblev in enumerate((2, 1)):
+            for pi, p in enumerate((1, 2, 3)):
+                expected = 1000 * (100 * lblev + p) + YX + ti * 1000000
+                assert (data[ti, zi, pi] == expected).all()
+
+
+def test_single_pseudolevel(tmp_path):
+    """A single pseudolevel still has its own axis.
+
+    Hide the LBUSER5=7 record of the STASH 413 variable in
+    tests/data/pseudolevels.pp, by giving it another STASH code.
+
+    """
+    from umfive.constants import INDEX_LBUSER4, INDEX_LBUSER5
+
+    f = umfive.File(SRC)
+    s = next(f[k] for k in f.data_variables if "s00i413" in k)
+
+    buf = bytearray(open(SRC, "rb").read())
+    for rec in s.chunk_records:
+        if rec.int_hdr[INDEX_LBUSER5] == 7:
+            offset = rec.header_offset + 4 * INDEX_LBUSER4
+            buf[offset : offset + 4] = np.int32(9999).tobytes()
+
+    path = tmp_path / "single_pseudolevel.pp"
+    path.write_bytes(bytes(buf))
+
+    g = umfive.File(str(path))
+    s = next(g[k] for k in g.data_variables if "s00i413" in k)
+    assert s.shape == (1, 1, 11, 11)
+    assert s.chunks == (1, 1, 11, 11)
+    assert g[s.attrs["DIMENSION_LIST"][1][0]][...].tolist() == [5]
+    assert (s[0, 0] == 1000 * 5 + YX).all()
