@@ -1,6 +1,6 @@
 # umfive
 
-## [Read the documentation](umfive.readthedocs.io)
+## [Read the documentation](https://umfive.readthedocs.io)
 
 `umfive` is a Python open source library for representing UK Met
 Office PP, UM fields file, and UM dump datasets with CF-netCDF-like
@@ -17,14 +17,14 @@ variables (`umfive.Variable` objects).
 32-bit and 64-bit PP, UM fields file, and UM dump datasets of any
 endian-ness can be read.
 
-2-d “slices” defined by a single lookup headers are always combined,
+2-d "slices" defined by a single lookup headers are always combined,
 where possible, into fields with:
 
-- 3-d data (such as a (time, latitude, longitude) dimensions)
-- 4-d data (such as a (time, height, latitude, longitude) or (time,
-  pseudolevel, latitude, longitude) dimensions)
-- 5-d data (such as a (time, height, pseudolevel, latitude, longitude)
-  dimensions)
+- **3-d data** (such as a (time, latitude, longitude) dimensions)
+- **4-d data** (such as a (time, height, latitude, longitude) or
+  (time, pseudolevel, latitude, longitude) dimensions)
+- **5-d data** (such as a (time, height, pseudolevel, latitude,
+  longitude) dimensions)
 
 ## A simple example
 
@@ -81,13 +81,13 @@ array([ 510.,  870., 1230.])
 ```
 
 See the
-[documentation](https://umfive.readthedocs.io/en/latest/quickstart/)
+[documentation](https://umfive.readthedocs.io/en/latest/quickstart.html)
 for more information and examples.
 
-### Practical expectation
+## Practical expectation
 
-If your code treats `umfive.File` as a `pyfive.File`x object, common
-analysis workflows should work, including chunk-level access (PP
+If your code treats `umfive.File` as a `pyfive.File` object, common
+analysis workflows should work, including chunk-level access (UM
 records are treated as chunks).
 
 ## Authorship
