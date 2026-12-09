@@ -32,7 +32,7 @@ For the canonical pyfive interface, see the pyfive docs:
 - Mapping-style access works:
 	- `f["var"]`, iteration over variables, `items()`, `len(f)`
 - Dataset-like variable members needed by downstream consumers are present:
-	- `shape`, `dtype`, `ndim`, `size`, `attrs`, `chunks`/`chunk_shape`, `file`, `parent`
+	- `shape`, `dtype`, `ndim`, `size`, `attrs`, `chunks`, `file`, `parent`
 	- slicing/indexing via `__getitem__` (for example `f["var"][:]`)
 	- `read_direct`, `astype(...)`, `iter_chunks(...)`
 

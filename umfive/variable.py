@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 from math import prod
 from typing import Any, Callable
 
@@ -940,7 +940,7 @@ class DataVariable(_Mixin):
     attrs: dict[str, Any] = field(default_factory=dict)
     shape: tuple[int, ...] = field(default_factory=tuple)
     dtype: Any = None
-    chunk_shape: list[int, ...] | None = None
+    chunk_shape: InitVar[tuple[int, ...] | None] = None
     data_loader: Callable[[], Any] | None = None
     data_loader_options: dict | None = None
     file: Any = None
@@ -949,7 +949,7 @@ class DataVariable(_Mixin):
     DIMENSION_LIST: tuple[tuple, ...] | None = None
     _astype: np.dtype | None = field(default=None, init=False, repr=False)
 
-    def __post_init__(self):
+    def __post_init__(self, chunk_shape):
         if self.dtype is not None:
             self.dtype = np.dtype(self.dtype)
 
@@ -960,8 +960,7 @@ class DataVariable(_Mixin):
 
         self.parent = self.file
 
-        self._chunks = self.chunk_shape
-        del self.chunk_shape
+        self._chunks = chunk_shape
 
         DIMENSION_LIST = self.DIMENSION_LIST
         if DIMENSION_LIST is None and not self.shape:
@@ -1429,6 +1428,12 @@ class DataVariable(_Mixin):
                 "cat_range_allowed": bool(cat_range_allowed),
             }
         )
+
+
+# 'chunk_shape' is an initialisation-only argument. Remove the default
+# that dataclasses leaves behind as a class attribute, so that it does
+# not appear to be a (misleading) public attribute.
+del DataVariable.chunk_shape
 
 
 # Let external callers treat variable classes as pyfive-like Datasets
