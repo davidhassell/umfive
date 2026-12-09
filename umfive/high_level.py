@@ -1271,14 +1271,12 @@ class DataVariableMetadata:
         has_z_axis = "z" in axis_order
         has_p_axis = "p" in axis_order
 
-        # The headers along each of the T, Z and P axes. These are
-        # the headers with an index of 0 on all of the other axes,
-        # sorted into the order that we want the coordinate arrays
-        # to be.
-        lead_axes = axis_order[:-2]
-        t_recs = self._axis_records(chunk_records, lead_axes, "t")
-        z_recs = self._axis_records(chunk_records, lead_axes, "z")
-        p_recs = self._axis_records(chunk_records, lead_axes, "p")
+        # The headers along each of the T, Z and P axes, in the order
+        # that we want the coordinate arrays to be.
+        axis_recs = self._axis_records(chunk_records, axis_order[:-2])
+        t_recs = axis_recs.get("t", [])
+        z_recs = axis_recs.get("z", [])
+        p_recs = axis_recs.get("p", [])
 
         self._z_recs = z_recs
         self._t_recs = t_recs
@@ -2330,8 +2328,13 @@ class DataVariableMetadata:
             self.attrs["add_offset"] = add_offset
 
     @staticmethod
-    def _axis_records(chunk_records, lead_axes, axis):
-        """Return the records that lie along one axis.
+    def _axis_records(chunk_records, lead_axes):
+        """Return a representative record for each index of each axis.
+
+        The headers of the records that share an index on an axis
+        agree on that axis's coordinate values, so any one of them
+        will do. This is true even if the grid of records is ragged
+        (i.e. some of the T, Z, P combinations are missing).
 
         :Parameters:
 
