@@ -1264,7 +1264,7 @@ class DataVariableMetadata:
         self.name = self.add_to_variables(identity, "data_variable")
 
         # ------------------------------------------------------------
-        # Unique headers for the 'T' and 'Z' axes
+        # Unique headers for the 'T', 'Z' and 'P' axes
         # ------------------------------------------------------------
         shape = meta["shape"]
         axis_order = meta["axis_order"]
@@ -1283,8 +1283,6 @@ class DataVariableMetadata:
         self._p_recs = p_recs
 
         self._axis = {}
-
-        LBUSER5 = rec0.int_hdr[INDEX_LBUSER5]
 
         cf_properties["runid"] = self.runid()
         cf_properties["lbproc"] = str(LBPROC)
@@ -1484,16 +1482,10 @@ class DataVariableMetadata:
         else:
             self.radiation_wavelength_coordinate(rwl, rwl_units)
 
-            # Set LBUSER5 to zero so that later it is not confused
-            # for a pseudolevel
-            LBUSER5 = 0
-
-        # ------------------------------------------------------------
-        # Create a PSEUDOLEVEL dimension coordinate. This must be done
-        # *after* the possible creation of a radiation wavelength
-        # dimension coordinate.
-        # ------------------------------------------------------------
-        if has_p_axis and LBUSER5 > 0:
+        # --------------------------------------------------------
+        # Create a PSEUDOLEVEL dimension coordinate
+        # --------------------------------------------------------
+        if has_p_axis:
             self.pseudolevel_coordinate()
 
         # Set the cell_methods attribute
@@ -2345,29 +2337,22 @@ class DataVariableMetadata:
                 The data variable's axes (e.g. ``"tzp"``), excluding
                 the Y and X axes.
 
-            axis: `str`
-                The axis (``"t"``, ``"z"`` or ``"p"``) whose records
-                are required.
-
         :Returns:
 
-            `list` of `RecordInfo`
-                The records along the axis, in axis order. Empty if
-                the axis does not exist.
+            `dict`
+                For each axis, a `list` of `RecordInfo` in axis
+                order, with one record per index of the axis.
 
         """
-        if axis not in lead_axes:
-            return []
+        reps = [{} for _ in lead_axes]
+        for rec in chunk_records:
+            for rep, index in zip(reps, rec.chunk_coords):
+                rep.setdefault(index, rec)
 
-        i = lead_axes.index(axis)
-        recs = [
-            rec
-            for rec in chunk_records
-            if not any(
-                c for j, c in enumerate(rec.chunk_coords[:-2]) if j != i
-            )
-        ]
-        return sorted(recs, key=lambda rec: rec.chunk_coords[i])
+        return {
+            axis: [rep[index] for index in sorted(rep)]
+            for axis, rep in zip(lead_axes, reps)
+        }
 
     def pseudolevel_coordinate(self):
         """Create and return the pseudolevel coordinate.
