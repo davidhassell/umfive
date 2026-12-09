@@ -1,3 +1,4 @@
+import logging
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -48,6 +49,8 @@ from .data import (
     read_record_array,
 )
 from .interpret import get_type
+
+logger = logging.getLogger(__name__)
 
 
 def _float_key(val):
@@ -560,6 +563,23 @@ def build_data_variable_index(records, reader, parallelism):
 
             lead_shape = tuple(lead_shape)
             axis_order += "yx"
+
+            # Duplicate (t,z,p) coordinates have already been split
+            # out, so the records fill the grid if and only if there
+            # is one for every grid point.
+            n_expected = int(np.prod(lead_shape))
+            if len(recs_split) != n_expected:
+                lbuser4 = int(first.int_hdr[INDEX_LBUSER4])
+                logger.warning(
+                    "WARNING: Skipping data variable with STASH item "
+                    f"code LBUSER4={lbuser4}: its {len(recs_split)} "
+                    "lookup headers do not fill the "
+                    f"{' x '.join(map(str, lead_shape))} "
+                    f"({', '.join(axis_order[:-2].upper())}) grid, "
+                    f"which needs {n_expected}. Irregular grids are "
+                    f"not supported. First lookup header:\n{first}"
+                )
+                continue
 
             dtype = np.dtype(_dtype_name(first))
 

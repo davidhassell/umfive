@@ -81,3 +81,36 @@ def test_pseudolevels_with_zeroth_level(tmp_path):
     for zi, b in enumerate((2, 1)):
         for pi, p in enumerate((1, 2, 3)):
             assert (data[0, zi, pi] == 1000 * (100 * b + p) + yx).all()
+
+
+def test_irregular_grid_is_skipped_with_warning(tmp_path, caplog):
+    """A variable whose records don't fill its T, Z, P grid is skipped.
+
+    Hide one record of the STASH 2530 variable in
+    tests/data/pseudolevels.pp, by giving it another STASH code. The
+    other variables must still be read.
+
+    """
+    from umfive.constants import INDEX_LBLEV, INDEX_LBUSER4, INDEX_LBUSER5
+
+    src = "tests/data/pseudolevels.pp"
+    f = umfive.File(src)
+    v = next(f[k] for k in f.data_variables if "s02i530" in k)
+
+    buf = bytearray(open(src, "rb").read())
+    for rec in v.chunk_records:
+        if rec.int_hdr[INDEX_LBLEV] == 2 and rec.int_hdr[INDEX_LBUSER5] == 1:
+            offset = rec.header_offset + 4 * INDEX_LBUSER4
+            buf[offset : offset + 4] = np.int32(9999).tobytes()
+
+    path = tmp_path / "irregular.pp"
+    path.write_bytes(bytes(buf))
+
+    with caplog.at_level("WARNING"):
+        g = umfive.File(str(path))
+
+    assert not any("s02i530" in k for k in g.data_variables)
+    assert any("s00i413" in k for k in g.data_variables)
+    assert "Skipping" in caplog.text
+    assert "LBUSER4=2530" in caplog.text
+    assert "5 lookup headers" in caplog.text
