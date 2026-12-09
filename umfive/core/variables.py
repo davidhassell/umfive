@@ -206,7 +206,7 @@ def _dtype_name(rec):
 
 
 def _z_key(rec):
-    """Return a key for vertical (Z) information.
+    """Return a key for Z information.
 
     Pseudolevels are not part of this key, see `_p_key`.
 
@@ -220,7 +220,7 @@ def _z_key(rec):
         `tuple`
 
     """
-    return _within_var_key(rec)[13:]
+    return _within_var_key(rec)[13:16]
 
 
 def _p_key(rec):
@@ -262,16 +262,16 @@ def _t_key(rec):
     return _within_var_key(rec)[:13]
 
 
-def _split_on_duplicate_tz_pairs_and_extra_data(recs):
+def _split_on_duplicate_tzp_triples_and_extra_data(recs):
     """Split a grouped variable on duplicate (t,z,p) coordinates.
 
     Split a grouped variable when (t,z,p) coordinates are duplicated.
 
-    This mirrors the key behaviour of the legacy disambiguation index in
-    process_vars.c for non-regular z/t record layouts.
+    This mirrors the key behaviour of the legacy disambiguation index
+    in process_vars.c for non-regular z/t record layouts.
 
     Also split when extra data differs, after splitting duplicate
-    (t,z) coordinate pairs.
+    (t,z,p) coordinates.
 
     :Parameters:
 
@@ -288,27 +288,27 @@ def _split_on_duplicate_tz_pairs_and_extra_data(recs):
     buckets = defaultdict(list)
 
     for rec in recs:
-        pair = (_t_key(rec), _z_key(rec), _p_key(rec))
-        bucket = seen[pair]
-        seen[pair] += 1
+        triple = (_t_key(rec), _z_key(rec), _p_key(rec))
+        bucket = seen[triple]
+        seen[triple] += 1
         buckets[bucket].append(rec)
 
     if len(buckets) <= 1:
         return [recs]
 
-    recs_tz = [buckets[index] for index in sorted(buckets)]
+    recs_tzp = [buckets[index] for index in sorted(buckets)]
 
-    return _split_groups_by_extra_data(recs_tz)
+    return _split_groups_by_extra_data(recs_tzp)
 
 
-def _split_groups_by_extra_data(recs_tz):
+def _split_groups_by_extra_data(recs_tzp):
     """Split groups by extra data.
 
     :Parameters:
 
-        recs_tz: `list` of `list`
+        recs_tzp: `list` of `list`
             Each of the groups derived from splitting on duplicate
-            (t,z) coordinate pairs.
+            (t,z,p) coordinates
 
     :Returns:
 
@@ -317,7 +317,7 @@ def _split_groups_by_extra_data(recs_tz):
 
     """
     out = []
-    for recs in recs_tz:
+    for recs in recs_tzp:
         split = False
         rec0 = recs[0]
         for rec1 in recs[1:]:
@@ -418,8 +418,8 @@ def can_have_multiple_levels(rec):
 
     # Surface and special single-level coordinates (126 <= LBVC <= 139
     # or LBVC == 0) 0: No vertical coord, 128: MSL, 129: Surface, 130:
-    # Tropopause, 131: Max wind, 133: TOA without pseudo-levels
-    # ALL surface/special levels are strictly 2-d (Z = 1).
+    # Tropopause, 131: Max wind, 133: TOA without pseudo-levels ALL
+    # surface/special levels are strictly 2-d (Z = 1).
     if (126 <= lbvc <= 139) or (lbvc == 0):
         return False
 
@@ -484,7 +484,7 @@ def build_data_variable_index(records, reader, parallelism):
     int_code = 0
 
     for recs in grouped.values():
-        for recs_split in _split_on_duplicate_tz_pairs_and_extra_data(recs):
+        for recs_split in _split_on_duplicate_tzp_triples_and_extra_data(recs):
             first = recs_split[0]
 
             # Relevant LBVC codes
@@ -650,9 +650,7 @@ def build_data_variable_index(records, reader, parallelism):
                                 ) as executor:
                                     decoded = executor.map(_decode_one, items)
                                     for index, values in decoded:
-                                        out[index] = values.reshape(
-                                            (_ny, _nx)
-                                        )
+                                        out[index] = values.reshape((_ny, _nx))
                             else:
                                 for index, values in map(_decode_one, items):
                                     out[index] = values.reshape((_ny, _nx))
@@ -682,9 +680,7 @@ def build_data_variable_index(records, reader, parallelism):
                     # Strategy C: serial fallback.
                     for rec in group_recs:
                         values = read_record_array(reader, rec, mask=mask)
-                        out[rec.chunk_coords[:-2]] = values.reshape(
-                            (_ny, _nx)
-                        )
+                        out[rec.chunk_coords[:-2]] = values.reshape((_ny, _nx))
 
                     return out
 
