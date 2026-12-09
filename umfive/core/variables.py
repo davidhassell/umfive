@@ -512,9 +512,15 @@ def build_data_variable_index(records, reader, parallelism):
 
             has_p_axis = any(_p_key(r) for r in recs_split)
             has_z_axis = can_have_multiple_levels(first)
-            if has_p_axis and first.int_hdr[INDEX_LBLEV] == 9999:
+            if (
+                has_p_axis
+                and first.int_hdr[INDEX_LBLEV] == 9999
+                and len({_z_key(r) for r in recs_split}) == 1
+            ):
                 # Pseudolevels on a single, unspecified level (e.g. a
-                # height of 1.5m) don't need a Z axis
+                # height of 1.5m) don't need a Z axis. Note that
+                # LBLEV=9999 is also the zeroth level of rho-level
+                # fields, so only drop Z if there is no other level.
                 has_z_axis = False
 
             t_steps = sorted({_t_key(r) for r in recs_split})

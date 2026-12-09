@@ -45,3 +45,39 @@ def test_pseudolevels_and_vertical_levels():
     data = s[...]
     for pi, p in enumerate((5, 7)):
         assert (data[0, pi] == 1000 * p + yx).all()
+
+
+def test_pseudolevels_with_zeroth_level(tmp_path):
+    """LBLEV=9999 is a Z level when other levels are also present.
+
+    Set LBLEV=9999 (the zeroth level of rho-level fields) on the
+    LBLEV=1 records of the STASH 2530 variable in
+    tests/data/pseudolevels.pp. The Z axis must not be dropped.
+
+    """
+    from umfive.constants import INDEX_LBLEV
+
+    src = "tests/data/pseudolevels.pp"
+    f = umfive.File(src)
+    v = next(f[k] for k in f.data_variables if "s02i530" in k)
+
+    # The records are little-endian, with 4-byte words
+    buf = bytearray(open(src, "rb").read())
+    for rec in v.chunk_records:
+        if rec.int_hdr[INDEX_LBLEV] == 1:
+            offset = rec.header_offset + 4 * INDEX_LBLEV
+            buf[offset : offset + 4] = np.int32(9999).tobytes()
+
+    path = tmp_path / "zeroth_level.pp"
+    path.write_bytes(bytes(buf))
+
+    g = umfive.File(str(path))
+    v = next(g[k] for k in g.data_variables if "s02i530" in k)
+    assert v.shape == (1, 2, 3, 11, 11)
+
+    # Level 2 is before the zeroth level on the reversed pressure axis
+    yx = np.arange(121, dtype="float32").reshape(11, 11)
+    data = v[...]
+    for zi, b in enumerate((2, 1)):
+        for pi, p in enumerate((1, 2, 3)):
+            assert (data[0, zi, pi] == 1000 * (100 * b + p) + yx).all()
