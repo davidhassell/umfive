@@ -27,9 +27,7 @@ def test_below_gives_radiation_wavelength_coordinate():
         ("grid_latitude",),
         ("grid_longitude",),
     )
-    assert (
-        v[...] == np.arange(120, dtype="float32").reshape(1, 10, 12)
-    ).all()
+    assert (v[...] == np.arange(120, dtype="float32").reshape(1, 10, 12)).all()
     assert "radiation_wavelength" in v.attrs["coordinates"].split()
 
     rwl = f["radiation_wavelength"]

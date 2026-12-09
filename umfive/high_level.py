@@ -601,18 +601,20 @@ class File(Mapping):
     def __getitem__(self, path: str):
         """Get a data or metadata variable or the File from its path.
 
-        Paths may start with ``.``, ``/``, or ``./``, and a trailing
-        ``/`` is ignored. A path may be an empty string.
+        A leading ``/`` or ``./``, and a trailing ``/``, are all
+        ignored. A path of ``"."`` or ``""`` returns the File itself.
 
         """
         if not isinstance(path, str):
             raise TypeError("path must be a string")
 
         key = path
-        if key.startswith("."):
-            key = key[1:]
+        if key == ".":
+            return self
 
-        if key.startswith("/"):
+        if key.startswith("./"):
+            key = key[2:]
+        elif key.startswith("/"):
             key = key[1:]
 
         if key.endswith("/"):
@@ -624,7 +626,10 @@ class File(Mapping):
         if "/" in key:
             raise KeyError(f"Nested paths are not supported: {path!r}")
 
-        return self.variables[key]
+        try:
+            return self.variables[key]
+        except KeyError:
+            raise KeyError(f"{path!r} not found")
 
     def __iter__(self):
         """Return an iterator over the variable mapping keys."""
