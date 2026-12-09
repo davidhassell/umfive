@@ -20,10 +20,10 @@ endian-ness can be read.
 2-d "slices" defined by a single lookup headers are always combined,
 where possible, into fields with:
 
-- **3-d data** (such as a (time, latitude, longitude) dimensions)
-- **4-d data** (such as a (time, height, latitude, longitude) or
-  (time, pseudolevel, latitude, longitude) dimensions)
-- **5-d data** (such as a (time, height, pseudolevel, latitude,
+- **3-d data** (such as (time, latitude, longitude) dimensions)
+- **4-d data** (such as (time, height, latitude, longitude) or (time,
+  pseudolevel, latitude, longitude) dimensions)
+- **5-d data** (such as (time, height, pseudolevel, latitude,
   longitude) dimensions)
 
 ## A simple example
