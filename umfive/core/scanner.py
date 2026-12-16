@@ -14,7 +14,7 @@ def _read_flh_word(reader, word_index, word_size, byte_order):
             The file reader.
 
         word_index: `int`
-            The index of the word in the FLH (starting at 1).
+            The zero-based index of the word in the FLH.
 
         word_size: `int`
             The word size (``4`` or ``8``).
@@ -142,8 +142,8 @@ def scan_pp_headers(reader, file_type):
 
     :Returns:
 
-        `list` of `RecordInfo`
-            The records.
+        `tuple` of (`list` of `RecordInfo`, `str`)
+            The records and the dataset type, and ``"PP"``.
 
     """
     if file_type.fmt != "PP":
@@ -211,7 +211,7 @@ def scan_pp_headers(reader, file_type):
         )
         pos = after_data
 
-    return recs
+    return recs, "PP"
 
 
 def scan_ff_headers(reader, file_type):
@@ -227,8 +227,9 @@ def scan_ff_headers(reader, file_type):
 
     :Returns:
 
-        `list` of `RecordInfo`
-            The records.
+        `tuple` of (`list` of `RecordInfo`, `str`)
+            The records, and the dataset type from fixed-length header
+            word 5.
 
     """
     if file_type.fmt != "FF":
@@ -237,8 +238,7 @@ def scan_ff_headers(reader, file_type):
     word_size = file_type.word_size
     byte_order = file_type.byte_order
 
-    # Kept for parity with C read path; currently not otherwise used.
-    _read_flh_word(reader, 4, word_size, byte_order)
+    dataset_type = str(_read_flh_word(reader, 4, word_size, byte_order))
 
     start_lookup = _read_flh_word(reader, 149, word_size, byte_order)
     nlookup1 = _read_flh_word(reader, 150, word_size, byte_order)
@@ -321,4 +321,4 @@ def scan_ff_headers(reader, file_type):
             )
         )
 
-    return recs
+    return recs, dataset_type

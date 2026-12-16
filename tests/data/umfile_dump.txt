@@ -8,6 +8,7 @@ tests/data/umfile.pp: <umfive.File: 1 data variable, 7 metadata variables>
                 _FillValue: np.float32(-1.0737418e+09)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: 'PP'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'

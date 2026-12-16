@@ -18,6 +18,7 @@ def test_DataVariable_attributes():
         "_FillValue": np.float32(-1.0737418e09),
         "cell_methods": "time: mean",
         "coordinates": "time air_pressure grid_latitude grid_longitude",
+        "dataset_type": "PP",
         "grid_mapping": "rotated_latitude_longitude",
         "lbcode": "101",
         "lbpack": "0",
@@ -45,6 +46,14 @@ def test_DataVariable_attributes():
     }
     assert v.file is f
     assert len(v.chunk_records) == 15
+
+
+def test_DataVariable_dataset_type_fields_file():
+    with umfive.File("tests/data/cl_umfile") as f:
+        dataset_types = {
+            f[name].attrs["dataset_type"] for name in f.data_variables
+        }
+        assert dataset_types == {"3"}
 
 
 def test_DataVariableID_attributes():

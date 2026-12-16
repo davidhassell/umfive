@@ -8,6 +8,7 @@ tests/data/wgdos_packed.pp: <umfive.File: 1 data variable, 7 metadata variables>
                 _FillValue: np.float32(-1.0737418e+09)
                 cell_methods: 'time: point'
                 coordinates: 'time air_pressure latitude longitude'
+                dataset_type: 'PP'
                 lbcode: '1'
                 lbpack: '1'
                 lbproc: '0'

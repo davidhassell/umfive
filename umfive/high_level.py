@@ -348,9 +348,13 @@ class File(Mapping):
             self.byte_order = file_type.byte_order
             self.word_size = file_type.word_size
             if file_type.fmt == "PP":
-                records = scan_pp_headers(self._reader, file_type)
+                records, self._dataset_type = scan_pp_headers(
+                    self._reader, file_type
+                )
             else:
-                records = scan_ff_headers(self._reader, file_type)
+                records, self._dataset_type = scan_ff_headers(
+                    self._reader, file_type
+                )
 
             if not records:
                 raise ValueError(
@@ -372,6 +376,7 @@ class File(Mapping):
             self.fmt = None
             self.byte_order = None
             self.word_size = None
+            self._dataset_type = None
 
         # Initialise the dictionary of all (i.e. data and metadata)
         # variables, keyed by their variable names.
@@ -1311,6 +1316,8 @@ class DataVariableMetadata:
         cf_properties["lbpack"] = str(LBPACK)
         cf_properties["stash_code"] = str(stash)
         cf_properties["submodel"] = str(submodel)
+        if file_obj._dataset_type is not None:
+            cf_properties["dataset_type"] = file_obj._dataset_type
 
         # Convert the UM version to a string and provide it as a CF
         # property. E.g. 405 -> '4.5', 606.3 -> '6.6.3', 1002 ->

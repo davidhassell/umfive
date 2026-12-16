@@ -8,6 +8,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -116,6 +117,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate model_level_number latitude_1 longitude_1'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -446,6 +448,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate model_level_number latitude_1 longitude_1'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -776,6 +779,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate_1 model_level_number latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1106,6 +1110,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1214,6 +1219,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1322,6 +1328,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1430,6 +1437,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1538,6 +1546,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1646,6 +1655,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1754,6 +1764,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1862,6 +1873,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -1970,6 +1982,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2078,6 +2091,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2186,6 +2200,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2294,6 +2309,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2402,6 +2418,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2510,6 +2527,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2618,6 +2636,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2726,6 +2745,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -2834,6 +2854,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate_1 model_level_number latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3161,6 +3182,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate_2 model_level_number_1 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3238,6 +3260,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time atmosphere_hybrid_sigma_pressure_coordinate_2 model_level_number_1 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3316,6 +3339,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3424,6 +3448,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time height latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3538,6 +3563,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -3904,6 +3930,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_3 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4015,6 +4042,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4123,6 +4151,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4231,6 +4260,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4339,6 +4369,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4447,6 +4478,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4555,6 +4587,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4663,6 +4696,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4771,6 +4805,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'area: mean where land time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -4879,6 +4914,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -5245,6 +5281,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -5611,6 +5648,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -5977,6 +6015,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6343,6 +6382,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'area: mean where land time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6451,6 +6491,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6559,6 +6600,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6667,6 +6709,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6773,6 +6816,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -6879,6 +6923,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time model_level_number_2 latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -7243,6 +7288,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -7350,6 +7396,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time air_pressure latitude_1 longitude_1'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -7896,6 +7943,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time air_pressure latitude_1 longitude_1'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'
@@ -8442,6 +8490,7 @@ tests/data/cl_umfile: <umfive.File: 49 data variables, 35 metadata variables>
                 _FillValue: np.float64(-1073741824.0)
                 cell_methods: 'time: mean'
                 coordinates: 'time air_pressure latitude longitude'
+                dataset_type: '3'
                 lbcode: '1'
                 lbpack: '0'
                 lbproc: '128'

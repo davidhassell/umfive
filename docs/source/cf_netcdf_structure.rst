@@ -70,13 +70,16 @@ of any applicable vertical coordinate variables.
 UM attributes
 -------------
 
-The following attributes, derived from the dataset lookup headers, are
-added to data variables (i.e. added to `umfive.DataVariable`
-instances):
+The following attributes are added to data variables (i.e. to
+`umfive.DataVariable` instances). Except for ``dataset_type``, they are
+derived from the dataset lookup headers.
 
 ===================  =========================================================
 Attribute            Description
 ===================  =========================================================
+``dataset_type``     ``'PP'`` for PP files; or for fields files, the
+                     string value of word 5 of the FIXED_LENGTH_HEADER
+                     (e.g. ``'1'`` or ``'3'``).
 ``lbtim``            The value of LBTIM (word 13, time indicator)
 ``lbcode``           The value of LBCODE (word 16, grid code)
 ``lbpack``           The value of LBPACK (word 20, packing method indicator)

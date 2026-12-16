@@ -38,11 +38,12 @@ def test_scan_pp_headers_single_record(tmp_path):
     p.write_bytes(blob)
 
     with LocalPosixReader(p) as reader:
-        recs = scan_pp_headers(
+        recs, dataset_type = scan_pp_headers(
             reader,
             FileTypeInfo(fmt="PP", byte_order="little", word_size=4),
         )
 
+    assert dataset_type == "PP"
     assert len(recs) == 1
     rec = recs[0]
     assert rec.header_offset == 4
@@ -53,6 +54,7 @@ def test_scan_pp_headers_single_record(tmp_path):
 
 def test_scan_ff_headers_single_lookup(tmp_path):
     fixed = np.zeros(300, dtype="<i4")
+    fixed[4] = 2  # Dataset type (word 5)
     fixed[149] = 161  # start_lookup (1-based)
     fixed[150] = 64  # nlookup1
     fixed[151] = 1  # nlookup2
@@ -76,11 +78,12 @@ def test_scan_ff_headers_single_lookup(tmp_path):
     p.write_bytes(bytes(blob))
 
     with LocalPosixReader(p) as reader:
-        recs = scan_ff_headers(
+        recs, dataset_type = scan_ff_headers(
             reader,
             FileTypeInfo(fmt="FF", byte_order="little", word_size=4),
         )
 
+    assert dataset_type == "2"
     assert len(recs) == 1
     rec = recs[0]
     assert rec.header_offset == 640

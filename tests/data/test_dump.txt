@@ -8,6 +8,7 @@ tests/data/test.pp: <umfive.File: 1 data variable, 9 metadata variables>
                 _FillValue: np.float32(-1.0737418e+09)
                 cell_methods: 'time: mean'
                 coordinates: 'time air_pressure grid_latitude grid_longitude'
+                dataset_type: 'PP'
                 grid_mapping: 'rotated_latitude_longitude'
                 lbcode: '101'
                 lbpack: '0'
